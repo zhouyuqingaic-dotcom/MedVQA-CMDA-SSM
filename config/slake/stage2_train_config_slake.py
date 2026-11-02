@@ -79,10 +79,10 @@ class Stage2TrainConfig(CMDASSMStage2BaseConfig):
     # =========================================================
     per_device_train_batch_size: int = 4
     gradient_accumulation_steps: int = 1
-    num_train_epochs: float = 3.0
+    num_train_epochs: float = 4.0 #3.0
     warmup_steps: int = 100
-    save_steps: int = 500
-    save_total_limit: int = 10
+    save_steps: int = 250 #500
+    save_total_limit: int = 20 #10
     dataloader_num_workers: int = 8
 
     max_steps: int = -1
