@@ -90,11 +90,14 @@ class Stage2TrainConfig(CMDASSMStage2BaseConfig):
     # 使用与该组 Stage 1 完全相同的架构，只降低 Stage 2 LR。
     # 学习率差异由公共基类处理，五组统一。
     learning_rate: float = 1e-5
+
     lora_learning_rate: float = 1e-5
+
     ssm_learning_rate: float = 3e-5
     visual_projection_learning_rate: float = 3e-5
     cm_radf_learning_rate: float = 2e-5
-    lambda_learning_rate: float = 2e-5
+    #保持 T2.5 的最优候选设置
+    lambda_learning_rate: float = 5e-5 #1e-4 #2e-5
     visual_norm_learning_rate: float = 1e-5
 
     # 全部 Stage 2 只读取该样本的问题，不读取目标答案。
