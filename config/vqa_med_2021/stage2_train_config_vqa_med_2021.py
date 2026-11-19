@@ -4,12 +4,12 @@ CM-DA-SSM Stage 2 — VQA-Med 2021。
 五组消融每组独立继承自己 Stage 1 MIMIC-CXR 检查点；
 不允许 A3-NoRMS 读取 A3，也不允许任何组借用其他组权重。
 
-该文件目前是新训练配置；原 Trainer 后续还需同步切换 Wrapper、
-Optimizer 和 Stage 1 Checkpoint 加载路径。
+当前 Trainer、Wrapper、Optimizer、Stage 1 Checkpoint 与多层视觉适配
+使用同一套结构指纹及权重协议。
 """
 
 import argparse
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 from config.cm_da_ssm.ablation_config import (
@@ -19,7 +19,7 @@ from config.cm_da_ssm.ablation_config import (
 
 
 def parse_args():
-    """支持旧训练入口的命令行 --ablation_id / --seed / --stage1_seed。"""
+    """支持训练与评测入口的命令行 --ablation_id / --seed / --stage1_seed。"""
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--ablation_id", type=str, default="A3", choices=ABLATION_IDS)
     parser.add_argument("--seed", type=int, default=2048)
@@ -53,22 +53,17 @@ class Stage2TrainConfig(CMDASSMStage2BaseConfig):
     stage1_run_tag: str = _cli_args.stage1_run_tag
 
     # =========================================================
-    # 2. 数据集路径与处理设置（来自本次上传的工程）
+    # 2. 数据集路径与处理设置
     # =========================================================
     vqa_med_2021_train_jsonl_path: str = "/home/yuqing/Datas/VQA-Med-2021/jsonl/train.jsonl"
-
     vqa_med_2021_validation_jsonl_path: str = "/home/yuqing/Datas/VQA-Med-2021/jsonl/validation.jsonl"
-
     vqa_med_2021_test_jsonl_path: str = "/home/yuqing/Datas/VQA-Med-2021/jsonl/test.jsonl"
 
     vqa_med_2021_train_expected_count: int = 4500
-
     vqa_med_2021_validation_expected_count: int = 500
-
     vqa_med_2021_test_expected_count: int = 500
 
     vqa_med_2021_verify_images: bool = False
-
     vqa_med_2021_dataset_strict: bool = True
 
     vqa_med_2021_max_size: int = 1024
@@ -80,6 +75,10 @@ class Stage2TrainConfig(CMDASSMStage2BaseConfig):
         "For yes/no questions, answer with yes or no. "
         "Do not add unnecessary explanation."
     )
+
+    max_vqa_med_2021_train_samples: Optional[int] = None
+    max_vqa_med_2021_val_samples: Optional[int] = None
+    max_vqa_med_2021_test_samples: Optional[int] = None
 
     # =========================================================
     # 3. Stage 2 共同实验预算：同一个数据集五组完全一致
@@ -95,7 +94,6 @@ class Stage2TrainConfig(CMDASSMStage2BaseConfig):
     max_steps: int = -1
 
     # 使用与该组 Stage 1 完全相同的架构，只降低 Stage 2 LR。
-    # 学习率差异由公共基类处理，五组统一。
     learning_rate: float = 1e-5
     lora_learning_rate: float = 1e-5
     ssm_learning_rate: float = 3e-5

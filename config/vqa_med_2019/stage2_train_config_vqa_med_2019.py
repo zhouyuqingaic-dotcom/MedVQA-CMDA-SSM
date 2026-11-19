@@ -4,12 +4,12 @@ CM-DA-SSM Stage 2 — VQA-Med 2019。
 五组消融每组独立继承自己 Stage 1 MIMIC-CXR 检查点；
 不允许 A3-NoRMS 读取 A3，也不允许任何组借用其他组权重。
 
-该文件目前是新训练配置；原 Trainer 后续还需同步切换 Wrapper、
-Optimizer 和 Stage 1 Checkpoint 加载路径。
+当前 Trainer、Wrapper、Optimizer、Stage 1 Checkpoint 与多层视觉适配
+使用同一套结构指纹及权重协议。
 """
 
 import argparse
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 from config.cm_da_ssm.ablation_config import (
@@ -19,7 +19,7 @@ from config.cm_da_ssm.ablation_config import (
 
 
 def parse_args():
-    """支持旧训练入口的命令行 --ablation_id / --seed / --stage1_seed。"""
+    """支持训练与评测入口的命令行 --ablation_id / --seed / --stage1_seed。"""
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--ablation_id", type=str, default="A3", choices=ABLATION_IDS)
     parser.add_argument("--seed", type=int, default=2048)
@@ -53,34 +53,40 @@ class Stage2TrainConfig(CMDASSMStage2BaseConfig):
     stage1_run_tag: str = _cli_args.stage1_run_tag
 
     # =========================================================
-    # 2. 数据集路径与处理设置（来自本次上传的工程）
+    # 2. 数据集路径与处理设置
     # =========================================================
-    vqa_med_2019_train_data_path: str = ("/home/yuqing/Datas/VQA-Med-2019/"
+    vqa_med_2019_train_data_path: str = (
+        "/home/yuqing/Datas/VQA-Med-2019/"
         "train/ImageClef-2019-VQA-Med-Training/"
         "QAPairsByCategory"
     )
 
-    vqa_med_2019_train_image_root: str = ("/home/yuqing/Datas/VQA-Med-2019/"
+    vqa_med_2019_train_image_root: str = (
+        "/home/yuqing/Datas/VQA-Med-2019/"
         "train/ImageClef-2019-VQA-Med-Training/"
         "Train_images"
     )
 
-    vqa_med_2019_val_data_path: str = ("/home/yuqing/Datas/VQA-Med-2019/"
+    vqa_med_2019_val_data_path: str = (
+        "/home/yuqing/Datas/VQA-Med-2019/"
         "val/ImageClef-2019-VQA-Med-Validation/"
         "QAPairsByCategory"
     )
 
-    vqa_med_2019_val_image_root: str = ("/home/yuqing/Datas/VQA-Med-2019/"
+    vqa_med_2019_val_image_root: str = (
+        "/home/yuqing/Datas/VQA-Med-2019/"
         "val/ImageClef-2019-VQA-Med-Validation/"
         "Val_images"
     )
 
-    vqa_med_2019_test_data_path: str = ("/home/yuqing/Datas/VQA-Med-2019/"
+    vqa_med_2019_test_data_path: str = (
+        "/home/yuqing/Datas/VQA-Med-2019/"
         "test/VQAMed2019Test/"
         "VQAMed2019_Test_Questions_w_Ref_Answers.txt"
     )
 
-    vqa_med_2019_test_image_root: str = ("/home/yuqing/Datas/VQA-Med-2019/"
+    vqa_med_2019_test_image_root: str = (
+        "/home/yuqing/Datas/VQA-Med-2019/"
         "test/VQAMed2019Test/"
         "Test_images"
     )
@@ -95,9 +101,7 @@ class Stage2TrainConfig(CMDASSMStage2BaseConfig):
     )
 
     max_vqa_med_2019_train_samples: Optional[int] = None
-
     max_vqa_med_2019_val_samples: Optional[int] = None
-
     max_vqa_med_2019_test_samples: Optional[int] = None
 
     # =========================================================
@@ -114,7 +118,6 @@ class Stage2TrainConfig(CMDASSMStage2BaseConfig):
     max_steps: int = -1
 
     # 使用与该组 Stage 1 完全相同的架构，只降低 Stage 2 LR。
-    # 学习率差异由公共基类处理，五组统一。
     learning_rate: float = 1e-5
     lora_learning_rate: float = 1e-5
     ssm_learning_rate: float = 3e-5
