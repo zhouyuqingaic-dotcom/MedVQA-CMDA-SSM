@@ -10,6 +10,10 @@
 
 Official implementation of **CM-DA-SSM** (*Cross-Modal Direction-Adaptive State-Space Model*), a lightweight, parameter-shared multi-stream visual adapter for adapting frozen hierarchical Multimodal Large Language Models (MLLMs) to Medical Visual Question Answering (Med-VQA).
 
+<p align="center">
+  <img src="figures/fig0_intro_teaser.png" width="100%" alt="CM-DA-SSM Motivation and Four-Benchmark Summary (Fig. 1 / Graphical Abstract)"/>
+</p>
+
 ---
 
 ## Highlights
@@ -140,7 +144,7 @@ CM-DA-SSM/
 │   ├── generate_mimic_cxr_cache_subset_same_format.py  # Fixed 160k MIMIC-CXR subset generator
 │   ├── lambda_intervention_slake.py         # Fixed-weight counterfactual intervention on learnable λ
 │   └── extract_a3_lambda_from_test.py       # Per-stream RMS & learned λ diagnostics extractor
-└── figures/                                 # Publication figures (Fig. 1–6)
+└── figures/                                 # Publication figures (Fig. 1–7; fig0_intro_teaser.png = Fig. 1 / Graphical Abstract)
 ```
 
 ---
@@ -238,7 +242,7 @@ If you find this code or paper useful in your research, please consider citing:
 ```bibtex
 @article{zhou2026cmdassm,
   title   = {CM-DA-SSM: Cross-Modal Direction-Adaptive State-Space Adapters for Multi-Stream Medical Visual Question Answering},
-  author  = {Zhou, Yuqing and others},
+  author  = {Zhou, Yuqing and Xu, Pengfei and Sun, Qihui and Yan, Feng},
   journal = {Preprint submitted to Elsevier},
   year    = {2026}
 }
