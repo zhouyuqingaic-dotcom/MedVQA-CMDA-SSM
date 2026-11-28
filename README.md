@@ -21,7 +21,7 @@ Official implementation of **CM-DA-SSM** (*Cross-Modal Direction-Adaptive State-
 - **Full 4-Stream Visual Coverage at Zero Extra Parameter Cost**: A single shared, zero-initialized visual adapter (**`4.17M` trainable parameters**, `+0.046%` of total model parameters) sequentially adapts all four post-merger visual streams of `Qwen3-VL-8B-Instruct`—top-level `pooler_output` plus intermediate `deepstack_0/1/2` (Vision Encoder Blocks 8, 16, and 24 → injected after LLM Decoder Layers 0, 1, and 2)—gaining **`+1.38 pp` LLM Judge (`+1.24 pp` Exact Match)** over pooled-only adaptation with **0 extra parameters**.
 - **Linear-Time Four-Directional Selective SSM (`4D-SSM`)**: Scans per-image isolated 2D visual grids along four complementary anatomical trajectories (**RF**, **RR**, **CF**, **CR**) inside a compact `256`-D bottleneck ($R=16$) with zero cross-image hidden-state leakage.
 - **Single-Pass BiomedCLIP-Conditioned Routing (`CM-RADF`)**: Runs frozen `BiomedCLIP` (`eval()` mode) **once per image–question pair** and broadcasts $(v, t) \in \mathbb{R}^{512}$ across all four streams to dynamically fuse directional trajectories at both image and token levels ($\eta = 0.5$).
-- **Parameter-Free FP32 Capped RMS Calibration**: Automatically anchors every stream's injected residual proportionally to **`40.0%`** of that stream's own native feature scale ($\operatorname{RMS}_\epsilon(\lambda \rho_k R_k) \approx \lambda \cdot \operatorname{RMS}_\epsilon(X_k)$), eliminating cross-stream scale drift (`19%–36%` without calibration, **`+1.38 pp` Judge / `+1.29 pp` Exact Match** at 0 extra parameters).
+- **Parameter-Free FP32 Capped RMS Calibration**: Automatically anchors every stream's injected residual proportionally to **`40.0%`** of that stream's own native feature scale (`RMS_ε(λ ρ_k R_k) ≈ λ · RMS_ε(X_k)`), eliminating cross-stream scale drift (`19%–36%` without calibration, **`+1.38 pp` Judge / `+1.29 pp` Exact Match** at 0 extra parameters).
 - **Consistent 4-Benchmark × 3-Seed Gains**: Outperforms identically trained language-only QLoRA (`A0`) simultaneously on deterministic zero-LLM **Exact Match**, **BLEU-1**, and semantic **LLM Judge** across **SLAKE**, **VQA-Med 2019**, **VQA-Med 2021**, and **VQA-RAD** (`11` wins, `1` tie, `0` losses on Judge), cutting SLAKE cross-seed SD by `81%–85%` and suppressing late-epoch overfitting on VQA-RAD (`+2.59 pp` Judge / `+2.29 pp` Exact).
 
 ---
@@ -45,7 +45,7 @@ Official implementation of **CM-DA-SSM** (*Cross-Modal Direction-Adaptive State-
 | Component | Trainable Params | Share of Visual Adapter | Stage 1 LR (MIMIC-CXR) | Stage 2 LR (SLAKE / Cross-DS) |
 |---|---:|---:|---:|---:|
 | Language-Side LoRA (`r=64, α=128`) | `174,587,904` | — (Baseline `A0`) | `2e-5` | `1e-5` / `1e-5` |
-| **4D-SSM** (4 independent Mamba blocks, `S=16, C=4, E=2`) | `1,751,040` | `42.04%` | `1e-4` | `3e-5` / `3e-5` |
+| **4D-SSM** (4 independent Mamba blocks, `S=16, K_conv=4, E=2`) | `1,751,040` | `42.04%` | `1e-4` | `3e-5` / `3e-5` |
 | **Shared Down / Up Projections** (`4096 ↔ 256`, zero-init Up) | `2,101,248` | `50.44%` | `1e-4` | `3e-5` / `3e-5` |
 | **Global–Local CM-RADF** (`2049 → 128 → 64`, keys, dir. emb.) | `303,680` | `7.29%` | `5e-5` | `2e-5` / `2e-5` |
 | **Visual LayerNorms** (`LN_in`, `LN_dir`, `LN_fuse`, `LN_cond`) | `9,472` | `0.23%` | `2e-5` | `1e-5` / `1e-5` |
@@ -162,7 +162,7 @@ conda activate cm_da_ssm
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 pip install transformers accelerate peft bitsandbytes open_clip_torch
 pip install causal-conv1d mamba-ssm
-pip install pillow numpy tqdm requests
+pip install pillow numpy tqdm requests openai
 ```
 
 ### 2. Pretrained Models & Datasets
